@@ -1,0 +1,87 @@
+export type Word = { text: string; start: number; end: number };
+export type Flag = { start: number; end: number; word: string; source: 'whisper' | 'lyrics' };
+export type LyricLine = { time: number | null; text: string };
+
+// `*` = any letters. Exact matches unless wildcarded, so "ass" doesn't hit "assume".
+export const DEFAULT_WORDS = `*fuck*
+*shit*
+bitch*
+cunt*
+cock
+cocks
+cocksucker*
+dick
+dicks
+dickhead*
+pussy
+pussies
+ass
+asses
+asshole*
+jackass*
+dumbass*
+smartass*
+bastard*
+goddamn*
+whore*
+slut*
+hoe
+hoes
+nigga*
+nigger*
+fag
+fags
+faggot*
+twat*`;
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9*]/g, '');
+const esc = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+
+export function matcher(list: string) {
+  const parts = list.split(/\r?\n/).map(l => norm(l.trim())).filter(Boolean);
+  if (!parts.length) return () => false;
+  const re = new RegExp('^(?:' + parts.map(p => p.split('*').map(esc).join('[a-z0-9]*')).join('|') + ')$');
+  return (word: string) => {
+    const n = norm(word);
+    // Whisper sometimes self-censors ("f**k", "sh*t"): letters followed by asterisks = bad.
+    if (/[a-z]\*/.test(n)) return true;
+    return !!n && re.test(n.replace(/\*/g, ''));
+  };
+}
+
+export function parseLyrics(text: string): LyricLine[] {
+  const out: LyricLine[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const times = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)].map(m => +m[1] * 60 + +m[2]);
+    const t = raw.replace(/\[[^\]]*\]|<[^>]*>/g, '').trim();
+    if (!times.length) { if (t) out.push({ time: null, text: t }); continue; }
+    for (const time of times) out.push({ time, text: t });
+  }
+  return out.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity));
+}
+
+export const countBad = (lines: LyricLine[], isBad: (w: string) => boolean) =>
+  lines.reduce((n, l) => n + l.text.split(/\s+/).filter(isBad).length, 0);
+
+export function detect(words: Word[], lines: LyricLine[], isBad: (w: string) => boolean, duration: number): Flag[] {
+  const flags: Flag[] = words.filter(w => isBad(w.text)).map(w => ({ start: w.start, end: w.end, word: w.text.trim(), source: 'whisper' }));
+  const used = new Set<Flag>();
+  // Synced lyrics cross-check: bad words in a line that Whisper didn't catch become suggestions.
+  // ponytail: picks the transcribed word at the same relative position in the line; forced alignment if this proves too sloppy.
+  const timed = lines.filter(l => l.time !== null);
+  timed.forEach((line, i) => {
+    const t0 = line.time!, t1 = Math.min(timed[i + 1]?.time ?? duration, t0 + 10);
+    const toks = line.text.split(/\s+/);
+    const inLine = words.filter(w => w.start >= t0 - 0.3 && w.start < t1);
+    toks.forEach((tok, k) => {
+      if (!isBad(tok)) return;
+      const hit = flags.find(f => !used.has(f) && f.source === 'whisper' && f.end >= t0 - 0.5 && f.start <= t1 + 0.5 && norm(f.word) === norm(tok));
+      if (hit) return void used.add(hit);
+      const near = inLine[Math.floor((k / toks.length) * inLine.length)];
+      const est = t0 + ((k + 0.5) / toks.length) * (t1 - t0);
+      const f: Flag = near ? { start: near.start, end: near.end, word: tok, source: 'lyrics' } : { start: est - 0.25, end: est + 0.25, word: tok, source: 'lyrics' };
+      if (!flags.some(g => g.start < f.end && g.end > f.start)) flags.push(f);
+    });
+  });
+  return flags.sort((a, b) => a.start - b.start);
+}

@@ -1,3 +1,51 @@
-# makeitpg
+# Make it PG
 
-Make explicit songs clean
+Make clean versions of explicit songs, entirely in the browser. The audio never leaves the device; only artist/title go out for the lyrics lookup. See [SPEC.md](SPEC.md).
+
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm test         # detection + censor unit tests
+npm run build    # static site in dist/
+```
+
+## Self-hosting
+
+Serve `dist/` as static files with these headers on every response (multithreaded WASM needs them):
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+Optional: proxy a [dumb](https://github.com/rramiachraf/dumb) instance under the same origin so the lyrics fallback works without CORS, then set **Settings → dumb instance URL** to `/dumb`.
+
+**Caddy**
+
+```caddy
+makeitpg.example.com {
+	header Cross-Origin-Opener-Policy same-origin
+	header Cross-Origin-Embedder-Policy require-corp
+	handle_path /dumb/* {
+		reverse_proxy dumb:5555
+	}
+	handle {
+		root * /srv/makeitpg/dist
+		file_server
+	}
+}
+```
+
+**nginx**
+
+```nginx
+add_header Cross-Origin-Opener-Policy same-origin always;
+add_header Cross-Origin-Embedder-Policy require-corp always;
+location /dumb/ { proxy_pass http://dumb:5555/; }
+location / { root /srv/makeitpg/dist; try_files $uri /index.html; }
+```
+
+## Notes
+
+- First run downloads models (vocal separation ~172MB, speech ~100MB–1GB depending on size); they're cached in Cache Storage afterwards.
+- Detection is only as good as the transcript: always review before exporting. Synced lyrics from lrclib add suggestions (amber regions) for words Whisper missed.

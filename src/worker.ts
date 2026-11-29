@@ -1,0 +1,82 @@
+// Heavy lifting off the main thread: vocal separation, transcription, MP3 encoding.
+import * as ort from 'onnxruntime-web/webgpu'; // same entry transformers.js uses -> one ORT instance
+import { pipeline, env } from '@huggingface/transformers';
+import { DemucsProcessor, CONSTANTS } from 'demucs-web';
+import { Mp3Encoder } from '@breezystack/lamejs';
+import ortMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
+import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import { toInt16 } from './audio.ts';
+
+// Self-host ORT's wasm instead of jsDelivr: works offline, no third-party CDN.
+ort.env.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+
+const progress = (label: string, value?: number) => postMessage({ progress: { label, value } });
+const gpu = (navigator as any).gpu ? await (navigator as any).gpu.requestAdapter() : null;
+
+async function cachedFetch(url: string, label: string): Promise<ArrayBuffer> {
+  const cache = await caches.open('makeitpg-models');
+  const hit = await cache.match(url);
+  if (hit) return hit.arrayBuffer();
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`Download failed: ${res.status} ${url}`);
+  const total = +(res.headers.get('content-length') ?? 0), reader = res.body.getReader(), parts: Uint8Array[] = [];
+  for (let got = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    progress(label, total ? got / total : undefined);
+  }
+  const buf = await new Blob(parts as BlobPart[]).arrayBuffer();
+  await cache.put(url, new Response(buf));
+  return buf;
+}
+
+let demucs: DemucsProcessor | null = null;
+async function separate({ left, right }: { left: Float32Array; right: Float32Array }) {
+  if (!demucs) {
+    demucs = new DemucsProcessor({ ort, onProgress: ({ progress: p }: any) => progress('Separating vocals', p) });
+    const model = await cachedFetch(CONSTANTS.DEFAULT_MODEL_URL, 'Downloading vocal model (~172MB, once)');
+    progress('Loading vocal model');
+    await demucs.loadModel(model);
+  }
+  progress('Separating vocals', 0);
+  const { vocals } = await demucs.separate(left, right);
+  return [vocals.left, vocals.right];
+}
+
+let asr: any = null, asrSize = '';
+async function transcribe({ audio, size }: { audio: Float32Array; size: string }) {
+  if (asrSize !== size) {
+    const files = new Map<string, number>();
+    const dtype = !gpu ? 'q8' : { encoder_model: gpu.features.has('shader-f16') ? 'fp16' : 'fp32', decoder_model_merged: 'q4' };
+    asr = await pipeline('automatic-speech-recognition', `onnx-community/whisper-${size}.en_timestamped`, {
+      device: gpu ? 'webgpu' : 'wasm',
+      dtype: dtype as any,
+      progress_callback: (p: any) => {
+        if (p.status !== 'progress') return;
+        files.set(p.file, p.progress / 100);
+        progress(`Downloading speech model (${size}, once)`, [...files.values()].reduce((a, b) => a + b, 0) / files.size);
+      },
+    });
+    asrSize = size;
+  }
+  progress('Transcribing vocals'); // ponytail: no per-chunk progress from the pipeline; indeterminate bar
+  const out = await asr(audio, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 });
+  return (out.chunks ?? []).map((c: any) => ({ text: c.text, start: c.timestamp[0], end: c.timestamp[1] ?? c.timestamp[0] + 0.3 }));
+}
+
+function mp3({ chs, sr }: { chs: Float32Array[]; sr: number }) {
+  const enc = new Mp3Encoder(chs.length, sr, 192), [l, r] = chs.map(toInt16), parts: Uint8Array[] = [];
+  for (let i = 0; i < l.length; i += 1152 * 100) {
+    parts.push(enc.encodeBuffer(l.subarray(i, i + 1152 * 100), r?.subarray(i, i + 1152 * 100)));
+    progress('Encoding MP3', i / l.length);
+  }
+  parts.push(enc.flush());
+  return new Blob(parts as BlobPart[], { type: 'audio/mpeg' });
+}
+
+const handlers: Record<string, (p: any) => Promise<unknown> | unknown> = { separate, transcribe, mp3 };
+onmessage = async ({ data: { id, type, payload } }) => {
+  try { postMessage({ id, result: await handlers[type](payload) }); }
+  catch (e: any) { console.error(e); postMessage({ id, error: e?.message ?? String(e) }); }
+};
