@@ -25,6 +25,12 @@ ui.addEventListener('change', e => {
   if (name in defaults) localStorage.setItem(`mipg.${name}`, field(name).value);
 });
 $('resetWords').onclick = () => { field('words').value = DEFAULT_WORDS; localStorage.removeItem('mipg.words'); };
+const fill = $('fill');
+fill.checked = localStorage.getItem('mipg.fill') === '1'; // off by default
+fill.onchange = () => localStorage.setItem('mipg.fill', fill.checked ? '1' : '0');
+const syncFill = () => { fill.disabled = field('style').value !== 'dropout'; };
+ui.addEventListener('change', syncFill);
+syncFill();
 if (!(navigator as any).gpu) {
   $('warn').hidden = false;
   $('warn').querySelector('span')!.textContent = 'Your browser has no WebGPU, so processing will be slow. Desktop Chrome or Edge is recommended.';
@@ -184,7 +190,7 @@ const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart
 // ---------- export ----------
 function render() {
   const spans = regions.getRegions().filter(r => meta.get(r)?.on).map(r => ({ start: r.start, end: r.end }));
-  return censor(mix, vocals, spans, field('style').value as Style, SR);
+  return censor(mix, vocals, spans, field('style').value as Style, SR, { fill: fill.checked });
 }
 $('preview').onclick = () => {
   const p = $<HTMLAudioElement>('player');

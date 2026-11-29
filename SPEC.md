@@ -35,7 +35,9 @@ Vocal separation always runs (dropout needs it; it also makes Whisper far more a
 - **Bleep**: silence + 1kHz tone.
 - **Reverse**: instrumental + reversed vocal segment.
 
-All use ~10ms fades to avoid clicks.
+All use 40ms fades so the cut isn't abrupt.
+
+**Fill the gap** (optional, off by default, dropout only): removing the lead vocal from a loud master leaves a ~2 LU loudness hole. This boosts the instrumental above 150Hz (bass untouched) to match the original's K-weighted loudness at that spot (cap +6 dB), and lowers the whole song just enough that no boosted gap peaks above the original. Typical cost: the song plays a few dB quieter overall.
 
 ## Non-goals (for now)
 

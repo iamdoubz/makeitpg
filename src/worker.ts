@@ -11,7 +11,8 @@ import { toInt16 } from './audio.ts';
 ort.env.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
 
 const progress = (label: string, value?: number) => postMessage({ progress: { label, value } });
-const gpu = (navigator as any).gpu ? await (navigator as any).gpu.requestAdapter() : null;
+// Not a top-level await: a module worker drops messages that arrive before onmessage is assigned.
+const gpuReady: Promise<any> = (navigator as any).gpu?.requestAdapter() ?? Promise.resolve(null);
 
 async function cachedFetch(url: string, label: string): Promise<ArrayBuffer> {
   const cache = await caches.open('makeitpg-models');
@@ -47,6 +48,7 @@ async function separate({ left, right }: { left: Float32Array; right: Float32Arr
 let asr: any = null, asrSize = '';
 async function transcribe({ audio, size }: { audio: Float32Array; size: string }) {
   if (asrSize !== size) {
+    const gpu = await gpuReady;
     const files = new Map<string, number>();
     const dtype = !gpu ? 'q8' : { encoder_model: gpu.features.has('shader-f16') ? 'fp16' : 'fp32', decoder_model_merged: 'q4' };
     asr = await pipeline('automatic-speech-recognition', `onnx-community/whisper-${size}.en_timestamped`, {
