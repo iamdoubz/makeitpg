@@ -37,3 +37,16 @@ test('censor styles', () => {
   assert.equal(mix[0][500], 0.5); // input not mutated
   assert.equal(wav(mix, sr).size, 44 + 2000);
 });
+
+test('dropout fill: louder gap than plain dropout, never clips past the original peak', () => {
+  const sr = 44100, n = sr * 2;
+  const inst = Float32Array.from({ length: n }, (_, i) => 0.4 * Math.sin(2 * Math.PI * 60 * i / sr) + 0.2 * Math.sin(2 * Math.PI * 800 * i / sr));
+  const voc = Float32Array.from({ length: n }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 1500 * i / sr));
+  const mix = [Float32Array.from(inst, (x, i) => x + voc[i])], span = [{ start: 0.9, end: 1.1 }];
+  const rms = (x: Float32Array) => Math.sqrt(x.subarray(sr, sr + 4000).reduce((a, v) => a + v * v, 0) / 4000);
+  const plain = censor(mix, [voc], span, 'dropout', sr)[0], filled = censor(mix, [voc], span, 'dropout', sr, { fill: true })[0];
+  const peak = (x: Float32Array) => x.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+  assert.ok(rms(filled) / peak(filled) > (rms(plain) / peak(plain)) * 1.1, 'gap is fuller relative to the song');
+  assert.ok(peak(filled) <= peak(mix[0]) + 1e-6, 'no new peaks');
+  assert.equal(censor(mix, [voc], span, 'mute', sr, { fill: true })[0][sr], 0); // fill only affects dropout
+});

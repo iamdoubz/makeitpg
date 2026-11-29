@@ -206,6 +206,8 @@ legend { padding: 0; font-size: .9rem; font-weight: 500; margin-bottom: .5rem; }
 .choice:hover { border-color: var(--accent); }
 .choice:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .choice input { margin-top: .3rem; }
+.toggle { margin-top: .6rem; }
+.toggle:has(:disabled) { opacity: .55; cursor: not-allowed; }
 .choice strong { display: block; font-weight: 600; }
 .choice small { color: var(--muted); font-weight: 400; }
 .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
