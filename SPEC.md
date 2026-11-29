@@ -1,0 +1,56 @@
+# Make it PG — Spec
+
+Upload an explicit song, get a clean version. All audio processing happens in the browser; the audio file never leaves the device.
+
+## Flow
+
+1. **Upload** one audio file (anything the browser can decode: mp3, m4a, wav, flac, ogg).
+2. **Identify**: read ID3/metadata tags (fallback: parse `Artist - Title` from filename) into editable Artist/Title fields.
+3. **Lyrics lookup** (only artist/title/duration go over the network), first hit wins:
+   1. [lrclib](https://lrclib.net) — synced (LRC) or plain lyrics, CORS-enabled.
+   2. [dumb](https://github.com/rramiachraf/dumb) — Genius frontend. Optional, **configurable instance URL**, empty by default. dumb sends no CORS headers, so the instance must be same-origin (reverse-proxied, e.g. `/dumb/`) or add `Access-Control-Allow-Origin` itself.
+   3. Manual paste.
+4. **Process** (in a Web Worker):
+   - Vocal separation: HTDemucs via [`demucs-web`](https://github.com/timcsy/demucs-web) (onnxruntime-web, WebGPU → WASM). ~172MB model, cached.
+   - Transcription: Whisper (English-only, `onnx-community/whisper-*.en_timestamped`) via `@huggingface/transformers`, word-level timestamps, run on the isolated vocal stem.
+5. **Detect**: transcript words matched against the bad-word list. Lyrics cross-check: bad words found in synced lyrics but missed by Whisper become *suggested* flags at an estimated position.
+6. **Review**: waveform with one region per flag. User can toggle, drag/resize, delete, add (drag on waveform), audition, and preview the clean render.
+7. **Export**: MP3 (in-browser LAME) or WAV.
+
+## Settings (localStorage)
+
+| Setting | Options | Default |
+|---|---|---|
+| Censor style | vocal dropout, mute, bleep, reverse | vocal dropout |
+| Whisper model | tiny / base / small / medium (.en) | small |
+| Bad-word list | editable, one per line, `*` suffix = prefix match | built-in list |
+| dumb instance URL | any URL | empty |
+
+Vocal separation always runs (dropout needs it; it also makes Whisper far more accurate on sung vocals).
+
+## Censor styles
+
+- **Vocal dropout**: subtract the vocal stem → instrumental keeps playing.
+- **Mute**: silence the whole mix.
+- **Bleep**: silence + 1kHz tone.
+- **Reverse**: instrumental + reversed vocal segment.
+
+All use ~10ms fades to avoid clicks.
+
+## Non-goals (for now)
+
+- Batch processing (one song at a time).
+- Non-English songs.
+- Any server-side processing. No Genius proxy.
+
+## Platform
+
+- Vite + vanilla TypeScript, static build.
+- Desktop-first (WebGPU in Chrome/Edge). Mobile allowed with a "may be slow" warning.
+- Full PWA (installable, offline except lyrics lookup). Models cached in Cache Storage after first run.
+- **Self-hosted.** Server must send these headers (multithreaded WASM needs `SharedArrayBuffer`):
+
+  ```
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  ```

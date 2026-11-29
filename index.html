@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Make it PG</title>
+  <meta name="description" content="Make clean versions of explicit songs, right in your browser. Your audio never leaves your device." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f5f8fc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1324" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+</head>
+<body>
+  <!-- Lucide icons (ISC), one sprite referenced via <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <img src="/icon-192.png" alt="" width="56" height="56" class="logo" />
+    <div>
+      <h1>Make it <span class="grad">PG</span></h1>
+      <p class="tagline">Clean up explicit songs in seconds.</p>
+    </div>
+    <span class="badge"><svg class="i"><use href="#i-lock"/></svg> Your audio never leaves this device</span>
+  </header>
+
+  <form id="ui" onsubmit="return false">
+    <p id="warn" class="warn" role="status" hidden><svg class="i"><use href="#i-alert"/></svg> <span></span></p>
+
+    <section class="card">
+      <h2><span class="step">1</span> Choose a song</h2>
+      <label id="drop" class="drop">
+        <input id="file" type="file" accept="audio/*" class="sr-only" />
+        <svg class="i big"><use href="#i-upload"/></svg>
+        <strong id="fileName">Drop an audio file here</strong>
+        <span class="muted">or click to browse · MP3, M4A, WAV, FLAC, OGG</span>
+      </label>
+    </section>
+
+    <section id="song" class="card" hidden>
+      <h2><span class="step">2</span> Song &amp; lyrics</h2>
+      <p class="muted">Lyrics help catch words the AI misses. Only the artist and title are used to look them up.</p>
+      <div class="row">
+        <label class="grow">Artist <input id="artist" name="artist" autocomplete="off" /></label>
+        <label class="grow">Title <input id="title" name="title" autocomplete="off" /></label>
+        <button id="lookup" type="button" class="btn"><svg class="i"><use href="#i-search"/></svg> Find lyrics</button>
+      </div>
+      <details id="lyricsBox" class="sub">
+        <summary><svg class="i chev"><use href="#i-chevron"/></svg> Lyrics <span id="lyricsSrc" class="chip">searching…</span></summary>
+        <textarea id="lyrics" name="lyrics" rows="10" placeholder="No lyrics found. Paste them here (plain text or .lrc) to improve detection."></textarea>
+      </details>
+    </section>
+
+    <section id="status" class="card status" hidden aria-live="polite">
+      <div class="status-head"><span class="spinner" aria-hidden="true"></span><span id="statusText"></span><span id="pct" class="muted"></span></div>
+      <progress id="bar"></progress>
+    </section>
+
+    <section id="review" class="card" hidden>
+      <h2><span class="step">3</span> Review</h2>
+      <p class="muted">Highlighted parts get censored. Drag a region to move it, pull its edges to resize, or drag across the waveform to add one.</p>
+      <div class="legend">
+        <span><i class="sw ai"></i> Heard by AI</span>
+        <span><i class="sw lyr"></i> From lyrics (check these)</span>
+        <span><i class="sw you"></i> Added by you</span>
+        <span><i class="sw off"></i> Skipped</span>
+      </div>
+      <div id="wave"></div>
+      <div class="row">
+        <button id="play" type="button" class="btn"><svg class="i"><use href="#i-play"/></svg> <span>Play</span></button>
+        <button id="redetect" type="button" class="btn ghost" title="Recompute from transcript, lyrics and word list. Discards your edits."><svg class="i"><use href="#i-refresh"/></svg> Re-detect</button>
+        <span id="stats" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Censor</th><th scope="col">Word</th><th scope="col">Time</th><th scope="col">Found by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="flags"></tbody>
+        </table>
+        <p id="empty" class="muted empty" hidden>Nothing flagged. Drag across the waveform to add a region manually.</p>
+      </div>
+    </section>
+
+    <section id="export" class="card" hidden>
+      <h2><span class="step">4</span> Export</h2>
+      <fieldset class="choices">
+        <legend>Censor style</legend>
+        <label class="choice"><input type="radio" name="style" value="dropout" /><span><strong>Vocal dropout</strong><small>Removes just the vocals. The beat keeps playing.</small></span></label>
+        <label class="choice"><input type="radio" name="style" value="mute" /><span><strong>Mute</strong><small>Silences everything for that moment.</small></span></label>
+        <label class="choice"><input type="radio" name="style" value="bleep" /><span><strong>Bleep</strong><small>The classic TV bleep tone.</small></span></label>
+        <label class="choice"><input type="radio" name="style" value="reverse" /><span><strong>Reverse</strong><small>Plays the vocal backwards, radio-edit style.</small></span></label>
+      </fieldset>
+      <div class="row">
+        <fieldset class="seg">
+          <legend class="sr-only">File format</legend>
+          <label><input type="radio" name="format" value="mp3" /><span>MP3</span></label>
+          <label><input type="radio" name="format" value="wav" /><span>WAV</span></label>
+        </fieldset>
+        <span class="grow"></span>
+        <button id="preview" type="button" class="btn"><svg class="i"><use href="#i-headphones"/></svg> Preview</button>
+        <button id="download" type="button" class="btn primary"><svg class="i"><use href="#i-download"/></svg> Download clean version</button>
+      </div>
+      <audio id="player" controls hidden></audio>
+    </section>
+
+    <details class="card settings">
+      <summary><svg class="i"><use href="#i-sliders"/></svg> Settings <svg class="i chev"><use href="#i-chevron"/></svg></summary>
+      <label>Speech model
+        <select id="model" name="model">
+          <option value="tiny">Tiny: fastest, least accurate</option>
+          <option value="base">Base</option>
+          <option value="small">Small: recommended</option>
+          <option value="medium">Medium: most accurate, ~1GB download</option>
+        </select>
+      </label>
+      <label>dumb instance URL <span class="muted">(optional)</span>
+        <input id="dumb" name="dumb" placeholder="/dumb or https://your-instance" autocomplete="off" />
+        <small class="muted">Lyrics fallback via <a href="https://github.com/rramiachraf/dumb" target="_blank" rel="noopener">dumb</a>. Must be same-origin or send CORS headers.</small>
+      </label>
+      <label>Bad words <span class="muted">(one per line, <code>*</code> matches any letters)</span>
+        <textarea id="words" name="words" rows="10" spellcheck="false"></textarea>
+      </label>
+      <button id="resetWords" type="button" class="btn ghost">Reset word list</button>
+    </details>
+  </form>
+
+  <footer class="muted">Runs entirely in your browser. Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">lrclib</a>.</footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
