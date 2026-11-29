@@ -1,0 +1,28 @@
+# Changelog
+
+Versions are `YEAR.MONTH.N`: `N` starts at 0 and goes up by one with each release, and resets to 0 when a new month starts. For example, `2026.11.3` is followed by `2026.12.0`, and `2026.12.4` is followed by `2027.1.0`. The month has no leading zero, because npm doesn't allow version numbers like `01`.
+
+Every release gets a section saying what changed and why. Changes merged but not yet released go under **Unreleased** at the top.
+
+## Unreleased
+
+Nothing yet.
+
+## 2026.11.0 (2026-11-29)
+
+The first release: everything built so far.
+
+### Added
+
+- **Clean songs in the browser.** Upload one song and download a clean version. The audio never leaves the device, so there's no upload to wait on and nothing to trust a server with.
+- **Automatic detection.** HTDemucs separates the vocals, and Whisper transcribes them with word timings. Transcribing the isolated vocals instead of the full mix makes it much more accurate on sung lyrics.
+- **Lyrics lookup** from lrclib, then an optional self-hosted dumb instance, then a paste box. Bad words that appear in the lyrics but that Whisper missed are suggested as flags, because Whisper often mishears sung profanity.
+- **Review step.** Flags appear as regions on the waveform. You can toggle them, move or resize them, delete them, add your own, and listen to each one before exporting, because no detector is perfect.
+- **Four censor styles:** vocal dropout (the default), mute, bleep, and reverse. Each uses a 40ms fade so the cut isn't abrupt.
+- **Fill the gap** (an option, off by default, vocal dropout only). Removing the vocal from a loud master leaves a dip in volume. This boosts the music to fill that dip, at the cost of making the whole song a few dB quieter. It's off by default because of that cost.
+- **Editable bad-word list** with `*` wildcards, saved in the browser.
+- **MP3 or WAV export.**
+- **Choice of Whisper model**, from tiny to medium, with small as the default.
+- **Installable PWA** that works offline, except for the lyrics lookup. The models are cached after the first run.
+- **Light and dark themes** that follow the system setting.
+
