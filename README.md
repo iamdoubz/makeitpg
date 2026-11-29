@@ -1,4 +1,9 @@
-# Make it PG
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo-full.svg" />
+    <img src="logo-full-light.svg" alt="Make it PG" width="420" />
+  </picture>
+</h1>
 
 Make clean versions of explicit songs, entirely in the browser. The audio never leaves the device; only artist/title go out for the lyrics lookup. See [SPEC.md](SPEC.md).
 
