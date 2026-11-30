@@ -63,3 +63,17 @@ location / {
 
 - First run downloads models (vocal separation ~172MB, speech ~100MB–1GB depending on size); they're cached in Cache Storage afterwards.
 - Detection is only as good as the transcript: always review before exporting. Synced lyrics from lrclib add suggestions (amber regions) for words Whisper missed.
+
+## Screenshots
+
+**Choose a song.** Drop in an audio file. Settings pick the speech model, MP3 bitrate and word list.
+
+![Start screen with the drop zone and settings](docs/screenshots/start.jpg)
+
+**Review.** Flagged words show up as regions on the waveform and in a list. Listen to each one, untick it, delete it, or drag across the waveform to add your own.
+
+![Review step with the waveform and flagged words](docs/screenshots/review.jpg)
+
+**Export.** Pick a censor style, preview it, and download an MP3 or WAV.
+
+![Export step with the five censor styles](docs/screenshots/export.jpg)
