@@ -6,7 +6,9 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
-Nothing yet.
+### Added
+
+- **Screenshots** at the bottom of the README (choose a song, review, export), so people can see the app before running it.
 
 ## 2026.11.2 (2026-11-30)
 
