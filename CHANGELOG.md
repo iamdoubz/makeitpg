@@ -6,6 +6,12 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+Nothing yet.
+
+## 2026.11.2 (2026-11-30)
+
+A new Repeat censor style that sings the previous word over the bad one, and a real progress bar while transcribing.
+
 ### Added
 
 - **Repeat** censor style: sings the word before the bad word again in its place, so "at your bitch" becomes "at your your". It uses the nearest earlier word that isn't censored itself, so "fucking bitch" never replays "fucking". A plain copy sounded like a skipping CD, because Whisper's word edges are off by about 0.1 s: the copy lost its first consonant and was butted straight against the original. So Repeat finds the real word edges in the separated vocal, starts the copy where the bad word really starts, stretches it to the bad word's length without changing its pitch, and follows the bad word's loudness. If there's no clean word within 2 seconds before, that word gets a plain vocal dropout instead.
