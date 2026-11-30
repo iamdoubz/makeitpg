@@ -45,7 +45,7 @@
 
     <section class="card">
       <h2><span class="step">1</span> Choose a song</h2>
-      <label id="drop" class="drop">
+      <label id="drop" class="drop" for="file">
         <input id="file" type="file" accept="audio/*" class="sr-only" />
         <svg class="i big"><use href="#i-upload"/></svg>
         <strong id="fileName">Drop an audio file here</strong>
@@ -57,8 +57,8 @@
       <h2><span class="step">2</span> Song &amp; lyrics</h2>
       <p class="muted">Lyrics help catch words the AI misses. Only the artist and title are used to look them up.</p>
       <div class="row">
-        <label class="grow">Artist <input id="artist" name="artist" autocomplete="off" /></label>
-        <label class="grow">Title <input id="title" name="title" autocomplete="off" /></label>
+        <label class="grow" for="artist">Artist <input id="artist" name="artist" autocomplete="off" /></label>
+        <label class="grow" for="title">Title <input id="title" name="title" autocomplete="off" /></label>
         <button id="lookup" type="button" class="btn"><svg class="i"><use href="#i-search"/></svg> Find lyrics</button>
       </div>
       <details id="lyricsBox" class="sub">
@@ -105,7 +105,7 @@
         <label class="choice"><input type="radio" name="style" value="bleep" /><span><strong>Bleep</strong><small>The classic TV bleep tone.</small></span></label>
         <label class="choice"><input type="radio" name="style" value="reverse" /><span><strong>Reverse</strong><small>Plays the vocal backwards, radio-edit style.</small></span></label>
       </fieldset>
-      <label class="choice toggle"><input type="checkbox" id="fill" /><span><strong>Fill the gap</strong><small>Boosts the music where a word is removed so the volume doesn't dip. Lowers the whole song's volume a few dB to make room. Vocal dropout only.</small></span></label>
+      <label class="choice toggle" for="fill"><input type="checkbox" id="fill" /><span><strong>Fill the gap</strong><small>Boosts the music where a word is removed so the volume doesn't dip. Lowers the whole song's volume a few dB to make room. Vocal dropout only.</small></span></label>
       <div class="row">
         <fieldset class="seg">
           <legend class="sr-only">File format</legend>
@@ -121,7 +121,7 @@
 
     <details class="card settings">
       <summary><svg class="i"><use href="#i-sliders"/></svg> Settings <svg class="i chev"><use href="#i-chevron"/></svg></summary>
-      <label>Speech model
+      <label for="model">Speech model
         <select id="model" name="model">
           <option value="tiny">Tiny: fastest, least accurate</option>
           <option value="base">Base</option>
@@ -129,11 +129,20 @@
           <option value="medium">Medium: most accurate, ~1GB download</option>
         </select>
       </label>
-      <label>dumb instance URL <span class="muted">(optional)</span>
+      <label for="bitrate">MP3 bitrate
+        <select id="bitrate" name="bitrate">
+          <option value="320">320 kbps: best</option>
+          <option value="256">256 kbps</option>
+          <option value="224">224 kbps</option>
+          <option value="192">192 kbps</option>
+          <option value="128">128 kbps: smallest file</option>
+        </select>
+      </label>
+      <label for="dumb">dumb instance URL <span class="muted">(optional)</span>
         <input id="dumb" name="dumb" placeholder="/dumb or https://your-instance" autocomplete="off" />
         <small class="muted">Lyrics fallback via <a href="https://github.com/rramiachraf/dumb" target="_blank" rel="noopener">dumb</a>. Must be same-origin or send CORS headers.</small>
       </label>
-      <label>Bad words <span class="muted">(one per line, <code>*</code> matches any letters)</span>
+      <label for="words">Bad words <span class="muted">(one per line, <code>*</code> matches any letters)</span>
         <textarea id="words" name="words" rows="10" spellcheck="false"></textarea>
       </label>
       <button id="resetWords" type="button" class="btn ghost">Reset word list</button>

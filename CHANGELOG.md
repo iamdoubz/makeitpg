@@ -6,8 +6,13 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+### Added
+
+- **MP3 bitrate** setting: 320, 256, 224, 192 or 128 kbps. The default is now 320 kbps (it was fixed at 192), so clean versions keep as much of the original's quality as MP3 allows.
+
 ### Fixed
 
+- Every form label now names its control with `for` as well as wrapping it, as MDN recommends, because some screen readers miss the wrapped-only link.
 - Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.
 
 ## 2026.11.0 (2026-11-29)
