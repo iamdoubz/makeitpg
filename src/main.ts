@@ -9,6 +9,7 @@ import { parseBlob } from 'music-metadata';
 import { DEFAULT_WORDS, matcher, parseLyrics, detect, countBad, repeatSources, type Word } from './detect.ts';
 import { censor, wav, type Style } from './audio.ts';
 import { findLyrics } from './lyrics.ts';
+import { serverDevice, remote } from './remote.ts';
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 const ui = $<HTMLFormElement>('ui');
@@ -35,6 +36,26 @@ syncFill();
 if (!(navigator as any).gpu) {
   $('warn').hidden = false;
   $('warn').querySelector('span')!.textContent = 'Your browser has no WebGPU, so processing will be slow. Desktop Chrome or Edge is recommended.';
+}
+
+// ---------- processing server (optional, only when this page is served by server/index.ts) ----------
+const server = serverDevice();
+const useServer = $('useServer');
+useServer.checked = localStorage.getItem('mipg.server') !== '0'; // on by default
+useServer.onchange = () => localStorage.setItem('mipg.server', useServer.checked ? '1' : '0');
+server.then(device => {
+  if (!device) return;
+  $('serverRow').hidden = false;
+  $('serverInfo').textContent = `Separates and transcribes vocals on this server (${device}) instead of in your browser.`;
+  if (useServer.checked) $('warn').hidden = true; // the no-WebGPU warning doesn't apply
+});
+/** Runs on the server when there is one and it's switched on. If the server fails, falls back to the browser. */
+async function heavy<T>(onServer: () => Promise<T>, inBrowser: () => Promise<T>) {
+  if (useServer.checked && await server) {
+    try { return await onServer(); }
+    catch (e: any) { console.error('Processing server failed, using the browser instead:', e); }
+  }
+  return inBrowser();
 }
 
 // ---------- worker RPC ----------
@@ -109,9 +130,18 @@ async function load(file: File) {
     field('title').value = tags.title ?? ft.trim();
     const lyricsDone = lookup(); // network lookup runs while the models work
 
-    vocals = await call<Float32Array[]>('separate', { left: mix[0], right: mix[1] });
+    const stems = await heavy(
+      () => remote('separate', mix as BlobPart[], '', status).then(b => {
+        const f = new Float32Array(b as ArrayBuffer), n = f.length / 2;
+        return [f.subarray(0, n), f.subarray(n)];
+      }),
+      () => call<Float32Array[]>('separate', { left: mix[0], right: mix[1] }));
+    vocals = stems;
     status('Preparing vocals for transcription');
-    words = await call<Word[]>('transcribe', { audio: await to16kMono(vocals), size: field('model').value });
+    const audio = await to16kMono(stems), size = field('model').value;
+    words = await heavy(
+      () => remote('transcribe', [audio as BlobPart], `size=${size}`, status) as Promise<Word[]>,
+      () => call<Word[]>('transcribe', { audio, size }));
     await lyricsDone;
 
     status('Loading waveform');

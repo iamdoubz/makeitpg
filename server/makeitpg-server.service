@@ -1,0 +1,19 @@
+# Make it PG processing server. Install: see README ("Processing server").
+[Unit]
+Description=Make it PG processing server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Throwaway unprivileged user; /var/cache/makeitpg holds the models (the server reads $CACHE_DIRECTORY).
+DynamicUser=yes
+CacheDirectory=makeitpg
+WorkingDirectory=/opt/makeitpg
+# Needs a system-wide Node 22+ (not nvm: the service user can't see your home directory).
+ExecStart=/usr/bin/node server/dist/index.js
+Environment=PORT=8080
+# Environment=MAKEITPG_DEVICE=cpu
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
