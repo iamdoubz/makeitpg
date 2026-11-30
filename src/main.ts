@@ -19,7 +19,7 @@ const icon = (id: string) => `<svg class="i" aria-hidden="true"><use href="#i-${
 const SR = 44100;
 
 // ---------- settings (localStorage) ----------
-const defaults: Record<string, string> = { model: 'small', dumb: '', words: DEFAULT_WORDS, style: 'dropout', format: 'mp3' };
+const defaults: Record<string, string> = { model: 'small', dumb: '', words: DEFAULT_WORDS, style: 'dropout', format: 'mp3', bitrate: '320' };
 for (const [k, def] of Object.entries(defaults)) field(k).value = localStorage.getItem(`mipg.${k}`) ?? def;
 ui.addEventListener('change', e => {
   const name = (e.target as HTMLInputElement).name;
@@ -205,7 +205,7 @@ $('download').onclick = async () => {
   btn.disabled = true;
   try {
     const chs = render();
-    const blob = fmtSel === 'wav' ? wav(chs, SR) : await call<Blob>('mp3', { chs, sr: SR });
+    const blob = fmtSel === 'wav' ? wav(chs, SR) : await call<Blob>('mp3', { chs, sr: SR, kbps: +field('bitrate').value });
     status(null);
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${baseName} (Clean).${fmtSel}` });
     a.click();

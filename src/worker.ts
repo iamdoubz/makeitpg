@@ -67,8 +67,8 @@ async function transcribe({ audio, size }: { audio: Float32Array; size: string }
   return (out.chunks ?? []).map((c: any) => ({ text: c.text, start: c.timestamp[0], end: c.timestamp[1] ?? c.timestamp[0] + 0.3 }));
 }
 
-function mp3({ chs, sr }: { chs: Float32Array[]; sr: number }) {
-  const enc = new Mp3Encoder(chs.length, sr, 192), [l, r] = chs.map(toInt16), parts: Uint8Array[] = [];
+function mp3({ chs, sr, kbps }: { chs: Float32Array[]; sr: number; kbps: number }) {
+  const enc = new Mp3Encoder(chs.length, sr, kbps), [l, r] = chs.map(toInt16), parts: Uint8Array[] = [];
   for (let i = 0; i < l.length; i += 1152 * 100) {
     parts.push(enc.encodeBuffer(l.subarray(i, i + 1152 * 100), r?.subarray(i, i + 1152 * 100)));
     progress('Encoding MP3', i / l.length);

@@ -6,6 +6,10 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+### Added
+
+- **MP3 bitrate** setting: 320, 256, 224, 192 or 128 kbps. The default is now 320 kbps (it was fixed at 192), so clean versions keep as much of the original's quality as MP3 allows.
+
 ### Changed
 
 - The default bad-word list is now kid-friendly. It adds George Carlin's seven words and his later additions (piss, tits, fart, turd), mild swears (damn, hell, crap), more sexual terms, and more slurs. Words whose letters start innocent words ("tit" and "title", "fart" and "farther") are listed form by form, so they don't flag those. If you saved a custom list, click **Reset word list** to get the new defaults.
@@ -13,6 +17,7 @@ Every release gets a section saying what changed and why. Changes merged but not
 ### Fixed
 
 - Censoring now lands on the word instead of one word late. transformers.js gave every word the timing of the word after it, so a dropout started at the end of the bad word ("stri" stayed audible) and ran into the next one. The build now patches that bug in transformers.js. Checked against synthesized speech with known word positions: "strip" moved from 2.08 s to 1.86 s, against a true start of 1.89 s.
+- Every form label now names its control with `for` as well as wrapping it, as MDN recommends, because some screen readers miss the wrapped-only link.
 - Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.
 
 ## 2026.11.0 (2026-11-29)
