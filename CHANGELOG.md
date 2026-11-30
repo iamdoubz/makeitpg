@@ -8,6 +8,7 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ### Fixed
 
+- Censoring now lands on the word instead of one word late. transformers.js gave every word the timing of the word after it, so a dropout started at the end of the bad word ("stri" stayed audible) and ran into the next one. The build now patches that bug in transformers.js. Checked against synthesized speech with known word positions: "strip" moved from 2.08 s to 1.86 s, against a true start of 1.89 s.
 - Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.
 
 ## 2026.11.0 (2026-11-29)
