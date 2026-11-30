@@ -6,6 +6,12 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+Nothing yet.
+
+## 2026.11.1 (2026-11-30)
+
+Censoring now lands on the word instead of a word late, the default word list is kid-friendly, and MP3s export at up to 320 kbps.
+
 ### Added
 
 - **MP3 bitrate** setting: 320, 256, 224, 192 or 128 kbps. The default is now 320 kbps (it was fixed at 192), so clean versions keep as much of the original's quality as MP3 allows.
