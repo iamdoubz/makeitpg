@@ -6,6 +6,10 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+### Added
+
+- The build writes precompressed `.br` (Brotli) and `.gz` (gzip) copies of every text and WASM file, so the server can send them without compressing on each request. Brotli shrinks the 27 MB speech-engine WASM file to 4.0 MB, against 6.6 MB with gzip. To use them, nginx needs `gzip_static on;` and `brotli_static on;` (the second needs the ngx_brotli module).
+
 ### Fixed
 
 - Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.

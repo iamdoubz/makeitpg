@@ -23,6 +23,8 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
+The build also writes Brotli (`.br`) and gzip (`.gz`) copies of every text and WASM file. Let the server send those directly (`precompressed` in Caddy; `gzip_static` and `brotli_static` in nginx, the latter needs the ngx_brotli module), and the 27 MB speech-engine WASM file downloads as 4 MB.
+
 Optional: proxy a [dumb](https://github.com/rramiachraf/dumb) instance under the same origin so the lyrics fallback works without CORS, then set **Settings → dumb instance URL** to `/dumb`.
 
 **Caddy**
@@ -36,7 +38,9 @@ makeitpg.example.com {
 	}
 	handle {
 		root * /srv/makeitpg/dist
-		file_server
+		file_server {
+			precompressed br gzip
+		}
 	}
 }
 ```
@@ -47,7 +51,12 @@ makeitpg.example.com {
 add_header Cross-Origin-Opener-Policy same-origin always;
 add_header Cross-Origin-Embedder-Policy require-corp always;
 location /dumb/ { proxy_pass http://dumb:5555/; }
-location / { root /srv/makeitpg/dist; try_files $uri /index.html; }
+location / {
+  root /srv/makeitpg/dist;
+  gzip_static on;
+  brotli_static on;  # ngx_brotli module
+  try_files $uri /index.html;
+}
 ```
 
 ## Notes
