@@ -21,7 +21,7 @@ Upload an explicit song, get a clean version. All audio processing happens in th
 
 | Setting | Options | Default |
 |---|---|---|
-| Censor style | vocal dropout, mute, bleep, reverse | vocal dropout |
+| Censor style | vocal dropout, mute, bleep, reverse, repeat | vocal dropout |
 | Whisper model | tiny / base / small / medium (.en) | small |
 | Bad-word list | editable, one per line, `*` suffix = prefix match | built-in list |
 | dumb instance URL | any URL | empty |
@@ -34,6 +34,7 @@ Vocal separation always runs (dropout needs it; it also makes Whisper far more a
 - **Mute**: silence the whole mix.
 - **Bleep**: silence + 1kHz tone.
 - **Reverse**: instrumental + reversed vocal segment.
+- **Repeat**: instrumental + the vocal of the nearest earlier uncensored word (within 2s), sung over the bad word. Whisper's word edges are off by ~0.1s, so both words' edges are snapped to quiet points in the vocal stem (within ~0.2s, nearer wins), the source word's quiet ends are trimmed, and it's time-stretched (WSOLA, pitch unchanged) to the bad word's real length, starting at its real start. It follows the bad word's loudness curve (60ms RMS, only ever turned down) with 30ms fades. No usable source word: plain vocal dropout. Pitch is not matched.
 
 All use 40ms fades so the cut isn't abrupt.
 

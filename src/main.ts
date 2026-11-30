@@ -6,7 +6,7 @@ import './style.css';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin, { type Region } from 'wavesurfer.js/dist/plugins/regions.esm.js';
 import { parseBlob } from 'music-metadata';
-import { DEFAULT_WORDS, matcher, parseLyrics, detect, countBad, type Word } from './detect.ts';
+import { DEFAULT_WORDS, matcher, parseLyrics, detect, countBad, repeatSources, type Word } from './detect.ts';
 import { censor, wav, type Style } from './audio.ts';
 import { findLyrics } from './lyrics.ts';
 
@@ -191,7 +191,8 @@ const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart
 // ---------- export ----------
 function render() {
   const spans = regions.getRegions().filter(r => meta.get(r)?.on).map(r => ({ start: r.start, end: r.end }));
-  return censor(mix, vocals, spans, field('style').value as Style, SR, { fill: fill.checked });
+  const style = field('style').value as Style;
+  return censor(mix, vocals, style === 'repeat' ? repeatSources(words, spans) : spans, style, SR, { fill: fill.checked });
 }
 $('preview').onclick = () => {
   const p = $<HTMLAudioElement>('player');

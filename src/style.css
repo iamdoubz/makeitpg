@@ -200,7 +200,7 @@ td.actions .btn.icon { min-width: 36px; padding: .3rem; }
 /* Export */
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; font-size: .9rem; font-weight: 500; margin-bottom: .5rem; }
-.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: .6rem; margin-top: .75rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem; margin-top: .75rem; } /* 3 per row: 5 styles as 3+2 */
 .choices legend { grid-column: 1 / -1; }
 .choice { flex-direction: row; align-items: flex-start; gap: .6rem; padding: .85rem; cursor: pointer; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); transition: border-color var(--ease), background-color var(--ease); }
 .choice:hover { border-color: var(--accent); }
