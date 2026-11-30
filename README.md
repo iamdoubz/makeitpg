@@ -68,20 +68,20 @@ It has no login, so keep it on your LAN; don't expose it to the internet.
 **Ubuntu 22.04+ with an NVIDIA GPU**
 
 1. Node 22 or newer installed system-wide (e.g. from [NodeSource](https://github.com/nodesource/distributions)). Ubuntu's own `nodejs` package is too old.
-2. CUDA 12 libraries and cuDNN 9, alongside your existing driver. A newer driver (e.g. one that reports CUDA 13) is fine, but install the 12.x libraries, not the CUDA 13 toolkit, and not the `cuda`/`cuda-drivers` metapackages (they replace the driver):
+2. An NVIDIA driver that supports CUDA 13 (`nvidia-smi` shows "CUDA Version: 13.x"), plus the CUDA 13 libraries and cuDNN 9. ONNX Runtime 1.30's GPU build needs CUDA 13.0 or newer. Install only the libraries, not the `cuda`/`cuda-drivers` metapackages (they replace the driver):
 
    ```sh
    wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
    sudo dpkg -i cuda-keyring_1.1-1_all.deb && sudo apt update
-   sudo apt install cuda-libraries-12-8 cudnn9-cuda-12
-   ldconfig -p | grep -E 'libcublas\.so\.12|libcudnn\.so\.9'   # both should show up
+   sudo apt install cuda-libraries-13-0 cudnn9-cuda-13
+   ldconfig -p | grep -E 'libcublasLt\.so\.13|libcudnn\.so\.9'   # both should show up
    ```
 
-3. Install and build. `ONNXRUNTIME_NODE_INSTALL=cuda12` makes onnxruntime fetch its CUDA 12 files even if a CUDA 13 `nvcc` is on the PATH (otherwise it detects 13, which it can't use, and silently skips them):
+3. Install and build (on Linux x64, `npm ci` also downloads ONNX Runtime's CUDA files):
 
    ```sh
    sudo git clone <this repo> /opt/makeitpg && cd /opt/makeitpg
-   sudo ONNXRUNTIME_NODE_INSTALL=cuda12 npm ci
+   sudo npm ci
    sudo npm run build && sudo npm run build:server
    ```
 
@@ -96,7 +96,7 @@ It has no login, so keep it on your LAN; don't expose it to the internet.
 
    The first start downloads the vocal model (~172MB) into `/var/cache/makeitpg`, then logs `Ready on cuda`. If it says it's falling back to CPU, the log line before it says which CUDA library it couldn't load. `curl http://localhost:8080/api/health` shows the device too.
 
-**Update:** `cd /opt/makeitpg && sudo git pull && sudo ONNXRUNTIME_NODE_INSTALL=cuda12 npm ci && sudo npm run build && sudo npm run build:server && sudo systemctl restart makeitpg-server`
+**Update:** `cd /opt/makeitpg && sudo git pull && sudo npm ci && sudo npm run build && sudo npm run build:server && sudo systemctl restart makeitpg-server`
 
 **Settings** (environment variables, in the service file): `PORT` (8080), `HOST` (0.0.0.0), `MAKEITPG_DEVICE` (`cuda` on Linux x64, otherwise `cpu`; `dml` for DirectML on Windows exists but currently can't load the vocal model). Without systemd, `npm run server` works too and caches models in `~/.cache/makeitpg`.
 
