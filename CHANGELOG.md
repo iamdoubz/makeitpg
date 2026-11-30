@@ -6,6 +6,10 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+### Changed
+
+- The default bad-word list is now kid-friendly. It adds George Carlin's seven words and his later additions (piss, tits, fart, turd), mild swears (damn, hell, crap), more sexual terms, and more slurs. Words whose letters start innocent words ("tit" and "title", "fart" and "farther") are listed form by form, so they don't flag those. If you saved a custom list, click **Reset word list** to get the new defaults.
+
 ### Fixed
 
 - Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.

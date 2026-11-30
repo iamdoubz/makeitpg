@@ -5,8 +5,11 @@ import { censor, wav } from './audio.ts';
 
 test('matcher', () => {
   const bad = matcher(DEFAULT_WORDS);
-  for (const w of [' Fucking', 'motherfucker,', 'bullshit', 'sh*t', 'f**k', 'ASS!', "bitchin'"]) assert.ok(bad(w), w);
-  for (const w of ['assume', 'class', 'hello', 'cockpit', '', 'pass']) assert.ok(!bad(w), w);
+  for (const w of [' Fucking', 'motherfucker,', 'bullshit', 'sh*t', 'f**k', 'ASS!', "bitchin'",
+    'shit', 'piss', 'pissed', 'fuck', 'cunt', 'cocksucker', 'motherfucker', 'tits', 'tit', 'fart', 'turd', 'twat', 'damn', 'hell', 'badass'])
+    assert.ok(bad(w), w);
+  for (const w of ['assume', 'class', 'hello', 'cockpit', '', 'pass', 'title', 'titan', 'farther', 'arsenal', 'shell', 'cumulus', 'pickup', 'grass'])
+    assert.ok(!bad(w), w);
 });
 
 test('parseLyrics handles LRC, multi-stamps and plain', () => {
