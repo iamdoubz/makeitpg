@@ -3,36 +3,98 @@ export type Flag = { start: number; end: number; word: string; source: 'whisper'
 export type LyricLine = { time: number | null; text: string };
 
 // `*` = any letters. Exact matches unless wildcarded, so "ass" doesn't hit "assume".
+// Kid-friendly baseline: Carlin's seven words + his later additions (fart, turd, twat), mild swears a kids' radio
+// edit removes (damn, hell, crap), sexual terms, and slurs. Words with innocent prefixes ("tit" -> "title",
+// "fart" -> "farther", "arse" -> "arsenal") are listed form by form instead of wildcarded.
 export const DEFAULT_WORDS = `*fuck*
 *shit*
-bitch*
+piss*
 cunt*
 cock
 cocks
 cocksucker*
+tit
+tits
+titty
+titties
+boob
+boobs
+boobies
+fart
+farts
+farted
+farting
+turd
+turds
+twat*
+bitch*
+bastard*
+damn*
+dammit
+goddamn*
+hell
+crap
+crappy
+ass
+asses
+arse
+arses
+asshole*
+arsehole*
+asshat*
+asswipe*
+badass*
+dumbass*
+fatass*
+jackass*
+kickass*
+smartass*
 dick
 dicks
 dickhead*
+prick
+pricks
+douche*
 pussy
 pussies
-ass
-asses
-asshole*
-jackass*
-dumbass*
-smartass*
-bastard*
-goddamn*
+dildo*
+cum
+jizz*
+blowjob*
+handjob*
+porn*
+horny
+boner*
 whore*
 slut*
+skank*
+thot
+thots
 hoe
 hoes
+wank*
+bollocks
 nigga*
 nigger*
 fag
 fags
 faggot*
-twat*`;
+dyke
+dykes
+retard
+retards
+retarded
+tranny
+trannies
+spic
+spics
+chink
+chinks
+kike
+kikes
+gook
+gooks
+wetback*`;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9*]/g, '');
 const esc = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
