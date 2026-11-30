@@ -12,6 +12,7 @@ import { findLyrics } from './lyrics.ts';
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 const ui = $<HTMLFormElement>('ui');
+ui.onsubmit = e => e.preventDefault(); // not an inline handler: CSP blocks those
 // Works for inputs, selects, textareas and radio groups (RadioNodeList) alike.
 const field = (name: string) => ui.elements.namedItem(name) as HTMLInputElement | RadioNodeList;
 const icon = (id: string) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;

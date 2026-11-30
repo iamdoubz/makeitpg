@@ -6,7 +6,9 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+
+- Works under a Content-Security-Policy that blocks inline scripts: the form's inline `onsubmit` handler moved into `main.ts`.
 
 ## 2026.11.0 (2026-11-29)
 
