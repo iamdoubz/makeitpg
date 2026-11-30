@@ -147,3 +147,17 @@ export function detect(words: Word[], lines: LyricLine[], isBad: (w: string) => 
   });
   return flags.sort((a, b) => a.start - b.start);
 }
+
+/**
+ * Repeat style: the word sung again over each span is the nearest earlier word that isn't censored itself (so
+ * "fucking bitch" never replays "fucking"). More than `maxGap` seconds back it's likely another line: no source,
+ * and that span falls back to a vocal dropout.
+ */
+export function repeatSources<S extends { start: number; end: number }>(words: Word[], spans: S[], maxGap = 2) {
+  const tol = 0.02; // Whisper word ends touch the next word's start; don't call that an overlap
+  const censored = (w: Word) => spans.some(s => w.start < s.end - tol && w.end > s.start + tol);
+  return spans.map(span => {
+    const prev = words.filter(w => w.end <= span.start + tol && w.end > w.start && !censored(w)).at(-1);
+    return { ...span, src: prev && span.start - prev.end <= maxGap ? { start: prev.start, end: prev.end } : undefined };
+  });
+}
