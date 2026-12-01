@@ -16,6 +16,8 @@ npm run build    # static site in dist/
 
 ## Self-hosting
 
+Set your site's address for link previews (the Open Graph image needs an absolute URL): edit `VITE_SITE_URL` in `.env`, or build with `VITE_SITE_URL=https://makeitpg.example.com npm run build`.
+
 Serve `dist/` as static files with these headers on every response (multithreaded WASM needs them):
 
 ```
@@ -95,6 +97,21 @@ It has no login, so keep it on your LAN; don't expose it to the internet.
    ```
 
    The first start downloads the vocal model (~172MB) into `/var/cache/makeitpg`, then logs `Ready on cuda`. If it says it's falling back to CPU, the log line before it says which CUDA library it couldn't load. `curl http://localhost:8080/api/health` shows the device too.
+
+**Behind nginx.** To put it behind nginx (for a hostname or HTTPS on your LAN), bind the server to localhost so nginx is the only way in: `sudo systemctl edit makeitpg-server`, add `[Service]` and `Environment=HOST=127.0.0.1`, then restart it. Then proxy everything to it:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    client_max_body_size 512m;     # the default 1m rejects song uploads (~85 MB for 4 minutes)
+    proxy_request_buffering off;   # pass uploads straight through
+    proxy_buffering off;           # progress reaches the browser as it happens
+    proxy_read_timeout 1h;         # a song waiting behind another gets no data for a while
+}
+```
+
+Don't add the `Cross-Origin-*` headers in nginx too: the server already sends them, and duplicates can break them. If the upload limit is too low, the app quietly falls back to processing in the browser; the server's log shows a `separate: … in …s` line for each song it handled.
 
 **Update:** `cd /opt/makeitpg && sudo git pull && sudo npm ci && sudo npm run build && sudo npm run build:server && sudo systemctl restart makeitpg-server`
 

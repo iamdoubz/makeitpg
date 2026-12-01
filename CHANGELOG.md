@@ -6,6 +6,11 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+### Added
+
+- **Link previews.** Sharing the site's link in chat apps and social media now shows a preview card with the logo, title and description (Open Graph and Twitter card tags). Crawlers need an absolute image URL, so the site's address comes from `VITE_SITE_URL` in `.env` (default `https://mipg.dou.bet`); self-hosters set their own when building.
+- **nginx setup for the processing server** in the README: a `location` block with the upload size, buffering and timeout settings it needs. With nginx's defaults, song uploads are rejected and the app quietly does the work in the browser instead.
+
 ## 2026.11.3 (2026-11-30)
 
 An optional processing server that does the heavy work on a GPU on your network, and a fix for in-browser transcription behind a strict CSP.
