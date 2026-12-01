@@ -44,7 +44,17 @@ All use 40ms fades so the cut isn't abrupt.
 
 - Batch processing (one song at a time).
 - Non-English songs.
-- Any server-side processing. No Genius proxy.
+- Server-side processing beyond the optional LAN server below. No Genius proxy.
+
+## Processing server (optional)
+
+`server/index.ts`, built with `npm run build:server` (Vite SSR build, so the Whisper timing fix applies to transformers.js's Node build too). It serves `dist/` with the COOP/COEP headers, so the app is same-origin with it: no CORS, mixed-content or CSP changes. Vocal separation and transcription share `src/engine.ts` with the worker; only the ONNX Runtime (onnxruntime-node), devices and model cache differ.
+
+- `GET /api/health` → `{ device }`. The app shows **Use processing server** in Settings only when this answers (the static site returns 404 or index.html).
+- `POST /api/separate`: body is the left then right channel, float32, 44.1kHz. `POST /api/transcribe?size=`: body is 16kHz mono float32.
+- Reply is JSON lines: `{progress}`… then `{result}` or `{error}`; `{bytes: n}` means the result is the n raw bytes that follow (the vocal stem, left then right).
+- One job at a time. No auth: LAN only.
+- Device: CUDA on Linux x64, else CPU. The vocal model is loaded at startup; if the GPU fails there, the server falls back to CPU and says why. If a request fails, the app redoes that step in the browser.
 
 ## Platform
 

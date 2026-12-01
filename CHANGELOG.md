@@ -8,7 +8,12 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ### Added
 
+- **Processing server** (optional): a small Node server you run on a machine on your network, ideally one with an NVIDIA GPU, that does vocal separation and transcription for the app, so slow laptops and phones don't have to. It serves the app itself, so you open it at `http://<server>:8080` and **Settings → Use processing server** appears. Review and export stay in the browser, and if the server fails, the browser takes over. Includes a systemd service file for starting it on boot. See the README for setup.
 - **Screenshots** at the bottom of the README (choose a song, review, export), so people can see the app before running it.
+
+### Fixed
+
+- **In-browser transcription behind a strict CSP.** transformers.js re-cached the speech engine's files itself and loaded its script from a `blob:` URL, which a `script-src 'self'` policy blocks, so transcription failed with "no available backend found". It now loads the script directly; the service worker already caches it for offline use.
 
 ## 2026.11.2 (2026-11-30)
 

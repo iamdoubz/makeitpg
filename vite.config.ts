@@ -60,7 +60,14 @@ function whisperWordTimingFix(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => isSsrBuild ? {
+  // The LAN server (npm run build:server). Bundles transformers.js so the timing fix above applies to its Node build too;
+  // onnxruntime-node and the rest stay in node_modules.
+  plugins: [whisperWordTimingFix()],
+  ssr: { noExternal: ['@huggingface/transformers'] },
+  publicDir: false,
+  build: { target: 'node22', outDir: 'server/dist', emptyOutDir: true },
+} : {
   server: { headers },
   preview: { headers },
   worker: { format: 'es', plugins: () => [whisperWordTimingFix()] }, // Whisper runs in the worker

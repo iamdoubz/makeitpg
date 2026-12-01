@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "build:server": "tsc -p server --noEmit && vite build --ssr server/index.ts",
+    "server": "node server/dist/index.js",
     "test": "node --test src/*.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"
@@ -21,7 +24,11 @@
     "@huggingface/transformers": "^4.3.2",
     "demucs-web": "^1.0.2",
     "music-metadata": "^13.0.3",
+    "onnxruntime-node": "1.30.0",
     "onnxruntime-web": "^1.31.0-dev.20260914-8d85527a0",
     "wavesurfer.js": "^8.1.1"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.30.0": true
   }
 }
