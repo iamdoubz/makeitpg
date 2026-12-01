@@ -6,6 +6,10 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+## 2026.11.3 (2026-11-30)
+
+An optional processing server that does the heavy work on a GPU on your network, and a fix for in-browser transcription behind a strict CSP.
+
 ### Added
 
 - **Processing server** (optional): a small Node server you run on a machine on your network, ideally one with an NVIDIA GPU, that does vocal separation and transcription for the app, so slow laptops and phones don't have to. It serves the app itself, so you open it at `http://<server>:8080` and **Settings → Use processing server** appears. Review and export stay in the browser, and if the server fails, the browser takes over. Includes a systemd service file for starting it on boot. See the README for setup.
