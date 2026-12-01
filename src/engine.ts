@@ -14,9 +14,14 @@ export interface EngineOptions {
   asr: () => Promise<{ device: string; dtype: unknown }>;
   fetchModel: (url: string, label: string) => Promise<ArrayBuffer>;
   progress: Progress;
+  /**
+   * Free each model after use. The server sets it: ONNX Runtime's CUDA memory pool only grows, so after separating a
+   * song the vocal model holds most of an 8 GB card and Whisper can't load. Costs a few seconds of reloading per song.
+   */
+  unload?: boolean;
 }
 
-export function engine({ ort, providers, asr: asrOptions, fetchModel, progress }: EngineOptions) {
+export function engine({ ort, providers, asr: asrOptions, fetchModel, progress, unload = false }: EngineOptions) {
   let demucs: DemucsProcessor | null = null;
   async function loadVocalModel() {
     if (demucs) return;
@@ -30,8 +35,12 @@ export function engine({ ort, providers, asr: asrOptions, fetchModel, progress }
   async function separate({ left, right }: { left: Float32Array; right: Float32Array }) {
     await loadVocalModel();
     progress('Separating vocals', 0);
-    const { vocals } = await demucs!.separate(left, right);
-    return [vocals.left, vocals.right];
+    try {
+      const { vocals } = await demucs!.separate(left, right);
+      return [vocals.left, vocals.right];
+    } finally {
+      if (unload) { const d = demucs!; demucs = null; await d.session?.release(); }
+    }
   }
 
   let asr: any = null, asrSize = '';
@@ -50,7 +59,12 @@ export function engine({ ort, providers, asr: asrOptions, fetchModel, progress }
       });
       asrSize = size;
     }
-    const out = await withProgress(asr, audio.length / 16000, progress, streamer => asr(audio, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, streamer }));
+    let out;
+    try {
+      out = await withProgress(asr, audio.length / 16000, progress, streamer => asr(audio, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, streamer }));
+    } finally {
+      if (unload) { const a = asr; asr = null; asrSize = ''; await a.dispose(); }
+    }
     return (out.chunks ?? []).map((c: any) => ({ text: c.text, start: c.timestamp[0], end: c.timestamp[1] ?? c.timestamp[0] + 0.3 }));
   }
 

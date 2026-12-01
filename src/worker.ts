@@ -1,5 +1,6 @@
 // Heavy lifting off the main thread: vocal separation, transcription, MP3 encoding.
 import * as ort from 'onnxruntime-web/webgpu'; // same entry transformers.js uses -> one ORT instance
+import { env } from '@huggingface/transformers';
 import { Mp3Encoder } from '@breezystack/lamejs';
 import ortMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
@@ -8,6 +9,9 @@ import { engine } from './engine.ts';
 
 // Self-host ORT's wasm instead of jsDelivr: works offline, no third-party CDN.
 ort.env.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+// Otherwise transformers.js re-caches those files itself and loads ORT's script from a blob: URL, which a CSP without
+// blob: in script-src blocks ("no available backend found"). The service worker already caches them for offline use.
+env.useWasmCache = false;
 
 const progress = (label: string, value?: number) => postMessage({ progress: { label, value } });
 // Not a top-level await: a module worker drops messages that arrive before onmessage is assigned.

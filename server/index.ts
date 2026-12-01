@@ -46,6 +46,7 @@ const makeEngine = (device: string) => engine({
   providers: [device],
   fetchModel,
   progress: (label, value) => sink?.(label, value),
+  unload: device !== 'cpu', // GPU memory: see EngineOptions.unload
   asr: async () => ({ device, dtype: device === 'cpu' ? 'q8' : { encoder_model: 'fp16', decoder_model_merged: 'q4' } }),
 });
 
