@@ -6,6 +6,10 @@ Every release gets a section saying what changed and why. Changes merged but not
 
 ## Unreleased
 
+## 2026.11.4 (2026-11-30)
+
+Link previews when the site is shared, and nginx setup for the processing server.
+
 ### Added
 
 - **Link previews.** Sharing the site's link in chat apps and social media now shows a preview card with the logo, title and description (Open Graph and Twitter card tags). Crawlers need an absolute image URL, so the site's address comes from `VITE_SITE_URL` in `.env` (default `https://mipg.dou.bet`); self-hosters set their own when building.
